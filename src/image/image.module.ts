@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ImageController } from './image.controller';
 import { ImageService } from './image.service';
+import { PdfModule } from '../pdf/pdf.module';
 
 @Module({
+  imports: [PdfModule],
   controllers: [ImageController],
   providers: [ImageService]
 })

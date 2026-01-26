@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { PDFDocument } from 'pdf-lib';
 
 export class ImageService {
   async convertImage(
@@ -11,6 +12,14 @@ export class ImageService {
       
       if (!supportedFormats.includes(normalizedFormat)) {
         throw new Error(`Unsupported format: ${format}. Supported formats: ${supportedFormats.join(', ')}`);
+      }
+
+      // Check if input is a PDF
+      const isPDF = file.originalname.toLowerCase().endsWith('.pdf') || 
+                   file.mimetype === 'application/pdf';
+
+      if (isPDF) {
+        throw new Error('PDF to Image conversion is not yet supported. Please upload an image file (JPEG, PNG, WebP, GIF, TIFF) instead.');
       }
 
       let converter = sharp(file.buffer);

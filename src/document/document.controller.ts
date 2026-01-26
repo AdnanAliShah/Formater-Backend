@@ -8,11 +8,15 @@ import {
 } from '@nestjs/common';
 import { FilesInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import { DocumentService } from './document.service';
+import { PdfService } from '../pdf/pdf.service';
 import type { Response } from 'express';
 
 @Controller('document')
 export class DocumentController {
-  constructor(private readonly documentService: DocumentService) { }
+  constructor(
+    private readonly documentService: DocumentService,
+    private readonly pdfService: PdfService,
+  ) {}
 
   @Post('images-to-pdf')
   @UseInterceptors(FilesInterceptor('files', 20, {
@@ -78,6 +82,17 @@ export class DocumentController {
       
       // Check file type
       const fileExtension = file.originalname.toLowerCase().split('.').pop();
+      
+      // PDF check - if PDF, just return it as is (it's already a PDF)
+      if (fileExtension === 'pdf' || file.mimetype === 'application/pdf') {
+        console.log('[DOCUMENT] PDF file detected - returning as is since output is PDF');
+        res.set({
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': 'attachment; filename=converted.pdf',
+        });
+        return res.send(file.buffer);
+      }
+
       let pdfBuffer: Buffer;
 
       if (fileExtension === 'docx' || file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
@@ -106,7 +121,7 @@ export class DocumentController {
       } else {
         console.error(`[DOCUMENT] Unsupported format: ${fileExtension}`);
         return res.status(400).json({
-          message: `Unsupported file format: ${fileExtension}. Supported formats: txt, docx`
+          message: `Unsupported file format: ${fileExtension}. Supported formats: txt, docx, pdf`
         });
       }
 
